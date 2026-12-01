@@ -216,12 +216,10 @@ public class SalidaPredicacionController {
         asignacionRepository.save(asignacion);
     }
 
-
-    @GetMapping("/salidas/rango")
+    @GetMapping("/rango")
     public List<SalidaPredicacion> traerSalidasPorRango(
             @RequestParam String desde,
             @RequestParam String hasta) {
-        // Si tu campo fecha en Salida es LocalDate, usa LocalDate.parse(desde) y LocalDate.parse(hasta)
         return salidaRepository.findByFechaBetween(LocalDate.parse(desde), LocalDate.parse(hasta));
     }
 }
