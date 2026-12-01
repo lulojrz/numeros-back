@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -213,5 +214,14 @@ public class SalidaPredicacionController {
         asignacion.setFechaAsignacion(salida.getFecha().atTime(salida.getHora()));
         asignacion.setFechaDevolucion(salida.getFecha().atTime(salida.getHora()));
         asignacionRepository.save(asignacion);
+    }
+
+
+    @GetMapping("/salidas/rango")
+    public List<SalidaPredicacion> traerSalidasPorRango(
+            @RequestParam String desde,
+            @RequestParam String hasta) {
+        // Si tu campo fecha en Salida es LocalDate, usa LocalDate.parse(desde) y LocalDate.parse(hasta)
+        return salidaRepository.findByFechaBetween(LocalDate.parse(desde), LocalDate.parse(hasta));
     }
 }
