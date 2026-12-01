@@ -255,4 +255,18 @@ public class NumeroController {
             return res;
         }).toList();
     }
+
+    @GetMapping("/numeros/mis-llamados")
+    public List<Numero> obtenerMisLlamados(@RequestParam(required = false) String usuario) {
+        if (usuario == null || usuario.isBlank()) {
+            return List.of();
+        }
+        return numeroRepository.findMisLlamadosByUsuario(usuario.trim(), PageRequest.of(0, 50));
+    }
+
+    @GetMapping("/numeros/por-eliminar")
+    public List<Numero> obtenerPorEliminar() {
+        return numeroRepository.findPorEliminar();
+    }
+
 }

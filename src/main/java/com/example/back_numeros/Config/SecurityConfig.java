@@ -81,7 +81,12 @@ public class SecurityConfig {
                                 "/reporte/traer",
                                 "/api/numeros/estadisticas",
                                 "/api/numeros/filtros",
-                                "/usuarios/habilitados/publica"
+                                "/usuarios/habilitados/publica",
+                                "/api/numeros/reservar-lote",
+                                "/api/numeros/liberar-lote",
+                                "/api/numeros/reiniciar-contesta-lote",
+                                "/api/numeros/por-eliminar"
+
                         ).access(ancSmOrSupport)
                         .anyRequest().authenticated()
                 )

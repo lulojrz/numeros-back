@@ -53,4 +53,18 @@ public interface NumeroRepository extends JpaRepository<Numero, Long>, JpaSpecif
             "FROM Numero n WHERE n.reservado = true AND n.reservadoA IS NOT NULL " +
             "GROUP BY n.reservadoA.usuario, n.territorio")
     List<Object[]> findResumenReservasPorUsuario();
+
+    @Query("SELECT n FROM Numero n " +
+            "LEFT JOIN FETCH n.ultUsuario u " +
+            "LEFT JOIN FETCH n.reservadoA " +
+            "WHERE u.usuario = :usuario " +
+            "ORDER BY n.ultimaFecha DESC")
+    List<Numero> findMisLlamadosByUsuario(@Param("usuario") String usuario, org.springframework.data.domain.Pageable pageable);
+
+    @Query("SELECT n FROM Numero n " +
+            "LEFT JOIN FETCH n.ultUsuario " +
+            "LEFT JOIN FETCH n.reservadoA " +
+            "WHERE n.tocar = false " +
+            "ORDER BY n.territorio ASC, n.edificio ASC")
+    List<Numero> findPorEliminar();
 }
