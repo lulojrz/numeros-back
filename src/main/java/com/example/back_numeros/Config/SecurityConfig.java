@@ -80,7 +80,6 @@ public class SecurityConfig {
                                 "/api/turnos/todos",
                                 "/reporte/traer",
                                 "/api/numeros/estadisticas",
-                                "/api/numeros/filtros",
                                 "/usuarios/habilitados/publica",
                                 "/api/numeros/reservar-lote",
                                 "/api/numeros/liberar-lote",
