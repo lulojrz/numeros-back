@@ -202,4 +202,9 @@ public class UsuarioController {
         map.put("conductor", user.getConductor());
         return map;
     }
+
+    @GetMapping("conductores")
+    public List<Usuario> traerConductores() {
+        return usuarioRepository.findByConductorTrueOrderByApellidoAscNombreAsc();
+    }
 }

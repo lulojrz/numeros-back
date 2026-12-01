@@ -84,7 +84,8 @@ public class SecurityConfig {
                                 "/api/numeros/reservar-lote",
                                 "/api/numeros/liberar-lote",
                                 "/api/numeros/reiniciar-contesta-lote",
-                                "/api/numeros/por-eliminar"
+                                "/api/numeros/por-eliminar",
+                                "/usuarios/conductores"
 
                         ).access(ancSmOrSupport)
                         .anyRequest().authenticated()
