@@ -12,7 +12,7 @@ import java.util.List;
 @Repository
 public interface SalidaPredicacionRepository extends JpaRepository<SalidaPredicacion, Long> {
 
-    @Query("SELECT s FROM Salida s " +
+    @Query("SELECT s FROM SalidaPredicacion s " +
             "LEFT JOIN FETCH s.conductor " +
             "LEFT JOIN FETCH s.territorio " +
             "LEFT JOIN FETCH s.territorio2 " +
