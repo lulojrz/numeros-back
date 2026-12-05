@@ -114,15 +114,7 @@ public class TerritorioController {
         }
     }
 
-    @DeleteMapping("/borrar/{id}")
-    public ResponseEntity<?> borrarTerritorio(@PathVariable Long id) {
-        Optional<Territorio> territorio = territorioRepository.findById(id);
-        if (territorio.isPresent()) {
-            territorioRepository.deleteById(id);
-            return ResponseEntity.ok(territorio.get());
-        }
-        return ResponseEntity.notFound().build();
-    }
+
 
     @PutMapping("/editar/{id}")
     @Transactional(isolation = Isolation.READ_COMMITTED)
