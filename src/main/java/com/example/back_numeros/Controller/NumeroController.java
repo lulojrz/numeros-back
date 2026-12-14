@@ -6,8 +6,9 @@ import com.example.back_numeros.Repository.UsuarioRepository;
 import com.example.back_numeros.model.Numero;
 import com.example.back_numeros.model.Usuario;
 import jakarta.persistence.criteria.Predicate;
-import org.apache.catalina.connector.Response;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -257,16 +258,29 @@ public class NumeroController {
     }
 
     @GetMapping("/numeros/mis-llamados")
-    public List<Numero> obtenerMisLlamados(@RequestParam(required = false) String usuario) {
+    public Page<Numero> obtenerMisLlamados(
+            @RequestParam(required = false) String usuario,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(Math.max(1, size), 100);
+        Pageable pageable = PageRequest.of(safePage, safeSize);
+
         if (usuario == null || usuario.isBlank()) {
-            return List.of();
+            return Page.empty(pageable);
         }
-        return numeroRepository.findMisLlamadosByUsuario(usuario.trim(), PageRequest.of(0, 50));
+        return numeroRepository.findMisLlamadosByUsuario(usuario.trim(), pageable);
     }
 
     @GetMapping("/numeros/por-eliminar")
-    public List<Numero> obtenerPorEliminar() {
-        return numeroRepository.findPorEliminar();
+    public Page<Numero> obtenerPorEliminar(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(Math.max(1, size), 100);
+        return numeroRepository.findPorEliminar(PageRequest.of(safePage, safeSize));
     }
 
 }
