@@ -30,7 +30,6 @@ public class NumeroController {
 
     @Autowired
     NumeroRepository numeroRepository;
-
     @Autowired
     UsuarioRepository usuarioRepository;
 
@@ -49,6 +48,7 @@ public class NumeroController {
                 "reservados", reservados
         ));
     }
+
     @GetMapping("/numeros/filtros")
     public ResponseEntity obtenerOpcionesFiltros() {
         List<String> territorios = numeroRepository.findDistinctTerritorios();
@@ -283,4 +283,28 @@ public class NumeroController {
         return numeroRepository.findPorEliminar(PageRequest.of(safePage, safeSize));
     }
 
+    @GetMapping("/numeros/aleatorio")
+    public ResponseEntity<?> obtenerNumeroAleatorio() {
+        long disponibles = numeroRepository.countDisponiblesParaLlamar();
+        if (disponibles == 0) {
+            return ResponseEntity.noContent().build();
+        }
+
+        int offsetAleatorio = java.util.concurrent.ThreadLocalRandom.current().nextInt((int) disponibles);
+        Page<Numero> pagina = numeroRepository.findDisponiblesParaLlamar(
+                PageRequest.of(offsetAleatorio, 1)
+        );
+
+        if (pagina.hasContent()) {
+            return ResponseEntity.ok(pagina.getContent().get(0));
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/numeros/{id}")
+    public ResponseEntity<Numero> obtenerNumeroPorId(@PathVariable Long id) {
+        return numeroRepository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
 }

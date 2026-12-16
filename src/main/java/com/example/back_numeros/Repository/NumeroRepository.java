@@ -78,4 +78,24 @@ public interface NumeroRepository extends JpaRepository<Numero, Long>, JpaSpecif
             countQuery = "SELECT COUNT(n) FROM Numero n WHERE n.tocar = false"
     )
     Page<Numero> findPorEliminar(Pageable pageable);
+
+    @Query("SELECT COUNT(n) FROM Numero n " +
+            "WHERE (n.tocar = true OR n.tocar IS NULL) " +
+            "AND n.reservado = false " +
+            "AND n.contesta = false")
+    long countDisponiblesParaLlamar();
+
+    @Query(
+            value = "SELECT n FROM Numero n " +
+                    "LEFT JOIN FETCH n.ultUsuario " +
+                    "LEFT JOIN FETCH n.reservadoA " +
+                    "WHERE (n.tocar = true OR n.tocar IS NULL) " +
+                    "AND n.reservado = false " +
+                    "AND n.contesta = false",
+            countQuery = "SELECT COUNT(n) FROM Numero n " +
+                    "WHERE (n.tocar = true OR n.tocar IS NULL) " +
+                    "AND n.reservado = false " +
+                    "AND n.contesta = false"
+    )
+    Page<Numero> findDisponiblesParaLlamar(Pageable pageable);
 }
