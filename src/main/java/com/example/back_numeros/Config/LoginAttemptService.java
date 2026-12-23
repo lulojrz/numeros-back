@@ -10,6 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class LoginAttemptService {
 
     private static final int MAX_ATTEMPTS = 8;
+    private static final int MAX_ENTRIES = 1000;
     private static final long BLOCK_DURATION_MILLIS = 15 * 60 * 1000L; // 15 minutos
 
     private record AttemptRecord(int count, long lastAttemptTime) {}
@@ -18,6 +19,9 @@ public class LoginAttemptService {
 
     public void recordFailure(String key) {
         long now = Instant.now().toEpochMilli();
+        if (attempts.size() >= MAX_ENTRIES) {
+            cleanupExpired(now);
+        }
         attempts.compute(key, (k, existing) -> {
             if (existing == null || (now - existing.lastAttemptTime()) > BLOCK_DURATION_MILLIS) {
                 return new AttemptRecord(1, now);
@@ -41,5 +45,15 @@ public class LoginAttemptService {
             return false;
         }
         return record.count() >= MAX_ATTEMPTS;
+    }
+
+    private void cleanupExpired(long now) {
+        attempts.entrySet().removeIf(entry ->
+                (now - entry.getValue().lastAttemptTime()) > BLOCK_DURATION_MILLIS
+        );
+        // Salvaguarda extra si todas las entradas siguen vigentes (ataque masivo de IPs)
+        if (attempts.size() >= MAX_ENTRIES) {
+            attempts.clear();
+        }
     }
 }

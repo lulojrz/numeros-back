@@ -6,6 +6,7 @@ import com.example.back_numeros.model.Manzana;
 import org.springframework.data.domain.Pageable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class ManzanaController {
     ManzanaRepository manzanaRepository;
 
     @GetMapping("/traer")
+    @Transactional(readOnly = true)
     public List<Manzana> traerManzanas(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {

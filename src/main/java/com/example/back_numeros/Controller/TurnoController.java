@@ -13,6 +13,7 @@ import com.example.back_numeros.model.Usuario;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.data.domain.Page;
@@ -44,6 +45,7 @@ public class TurnoController {
     private SimpMessagingTemplate messagingTemplate;
 
     @GetMapping("/puntos")
+    @Transactional(readOnly = true)
     public List<PuntoPredicacion> obtenerPuntos(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
@@ -82,6 +84,7 @@ public class TurnoController {
     }
 
     @GetMapping("/obtener")
+    @Transactional(readOnly = true)
     public List<PlantillaTurno> obtenerTurnos(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
@@ -101,6 +104,7 @@ public class TurnoController {
 
     // 1. TRAER TURNOS DE UNA SEMANA
     @GetMapping("/semana")
+    @Transactional(readOnly = true)
     public ResponseEntity<List<Turno>> obtenerTurnosSemana(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
 
@@ -209,6 +213,7 @@ public class TurnoController {
 
     // TRAER TURNOS POR USUARIO
     @GetMapping("/usuario/{usuario}")
+    @Transactional(readOnly = true)
     public List<Turno> encontrarTurnos(
             @PathVariable String usuario,
             @RequestParam(defaultValue = "0") int page,
@@ -220,6 +225,7 @@ public class TurnoController {
     }
     //TRAER TODOS LOS TURNOS
     @GetMapping("/todos")
+    @Transactional(readOnly = true)
     public ResponseEntity<?> traerTurnosPorAno(
             @RequestParam(required = false) String year,
             @RequestParam(defaultValue = "0") int page,

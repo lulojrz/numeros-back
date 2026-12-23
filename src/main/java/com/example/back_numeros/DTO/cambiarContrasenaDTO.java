@@ -1,4 +1,4 @@
-package com.example.back_numeros.model;
+package com.example.back_numeros.DTO;
 
 
 import lombok.Data;

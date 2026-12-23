@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import javax.swing.text.html.parser.Entity;
@@ -35,6 +36,7 @@ public class NumeroController {
 
 
     @GetMapping("/numeros/estadisticas")
+    @Transactional(readOnly = true)
     public ResponseEntity obtenerEstadisticasNumeros() {
         long total = numeroRepository.count();
         long contestados = numeroRepository.countByContestaTrue();
@@ -50,6 +52,7 @@ public class NumeroController {
     }
 
     @GetMapping("/numeros/filtros")
+    @Transactional(readOnly = true)
     public ResponseEntity obtenerOpcionesFiltros() {
         List<String> territorios = numeroRepository.findDistinctTerritorios();
         List<String> edificios = numeroRepository.findDistinctEdificios();
@@ -61,6 +64,7 @@ public class NumeroController {
     }
 
     @GetMapping("/numeros")
+    @Transactional(readOnly = true)
     public List<Numero> traerNumeros(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size,
@@ -206,6 +210,7 @@ public class NumeroController {
     }
 
     @GetMapping({"/numeros/mis-reservas/{usuario}", "/numeros/mis-reservas"})
+    @Transactional(readOnly = true)
     public List<Numero> traerMisReservas(
             @PathVariable(required = false) String usuario,
             @RequestParam(name = "usuario", required = false) String usuarioParam) {
@@ -217,6 +222,7 @@ public class NumeroController {
     }
 
     @GetMapping("/numeros/resumen-reservas")
+    @Transactional(readOnly = true)
     public List traerResumenReservas() {
         List<Object[]> rows = numeroRepository.findResumenReservasPorUsuario();
         Map<String, Map<String, Object>> agrupado = new java.util.LinkedHashMap<>();
@@ -258,6 +264,7 @@ public class NumeroController {
     }
 
     @GetMapping("/numeros/mis-llamados")
+    @Transactional(readOnly = true)
     public Page<Numero> obtenerMisLlamados(
             @RequestParam(required = false) String usuario,
             @RequestParam(defaultValue = "0") int page,
@@ -274,6 +281,7 @@ public class NumeroController {
     }
 
     @GetMapping("/numeros/por-eliminar")
+    @Transactional(readOnly = true)
     public Page<Numero> obtenerPorEliminar(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
@@ -284,6 +292,7 @@ public class NumeroController {
     }
 
     @GetMapping("/numeros/aleatorio")
+    @Transactional(readOnly = true)
     public ResponseEntity<?> obtenerNumeroAleatorio() {
         long disponibles = numeroRepository.countDisponiblesParaLlamar();
         if (disponibles == 0) {
@@ -302,6 +311,7 @@ public class NumeroController {
     }
 
     @GetMapping("/numeros/{id}")
+    @Transactional(readOnly = true)
     public ResponseEntity<Numero> obtenerNumeroPorId(@PathVariable Long id) {
         return numeroRepository.findById(id)
                 .map(ResponseEntity::ok)

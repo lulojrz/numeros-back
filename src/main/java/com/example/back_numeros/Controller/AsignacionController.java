@@ -4,6 +4,7 @@ import com.example.back_numeros.Config.PaginationRequest;
 import com.example.back_numeros.Repository.AsignacionTerritorioRepository;
 import com.example.back_numeros.model.AsignacionTerritorio;
 import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,6 +21,7 @@ public class AsignacionController {
     }
 
     @GetMapping("/asignaciones")
+    @Transactional(readOnly = true)
     public List<AsignacionTerritorio> traerAsignaciones(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {

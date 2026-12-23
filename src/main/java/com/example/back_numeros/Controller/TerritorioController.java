@@ -81,6 +81,7 @@ public class TerritorioController {
     }
 
     @GetMapping("/traer")
+    @Transactional(readOnly = true)
     public List<Territorio> traerTerritorios(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "100") int size) {
@@ -143,6 +144,7 @@ public class TerritorioController {
     }
 
     @GetMapping("/asignaciones")
+    @Transactional(readOnly = true)
     public List<AsignacionTerritorio> traerAsignaciones(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {

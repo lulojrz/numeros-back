@@ -43,6 +43,7 @@ public class SalidaPredicacionController {
     UsuarioRepository usuarioRepository;
 
     @GetMapping("/traer")
+    @Transactional(readOnly = true)
     public List<SalidaPredicacion> traerSalidas(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
@@ -217,6 +218,7 @@ public class SalidaPredicacionController {
     }
 
     @GetMapping("/rango")
+    @Transactional(readOnly = true)
     public List<SalidaPredicacion> traerSalidasPorRango(
             @RequestParam String desde,
             @RequestParam String hasta) {

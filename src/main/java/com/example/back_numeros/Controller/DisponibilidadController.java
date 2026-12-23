@@ -6,6 +6,7 @@ import com.example.back_numeros.model.Disponibilidad;
 import org.springframework.data.domain.Pageable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,6 +19,7 @@ public class DisponibilidadController {
     DisponibilidadRepository disponibilidadRepository;
 
     @GetMapping("/traer")
+    @Transactional(readOnly = true)
     public List<Disponibilidad> traerTodas(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
@@ -26,6 +28,7 @@ public class DisponibilidadController {
     }
 
     @GetMapping("/usuario/{usuarioId}")
+    @Transactional(readOnly = true)
     public List<Disponibilidad> traerPorUsuario(@PathVariable Long usuarioId) {
         return disponibilidadRepository.findByUsuarioId(usuarioId);
     }

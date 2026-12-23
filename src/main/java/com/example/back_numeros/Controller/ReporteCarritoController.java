@@ -8,6 +8,7 @@ import com.example.back_numeros.model.Usuario;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
@@ -41,6 +42,7 @@ public class ReporteCarritoController {
     }
 
     @GetMapping("/traer")
+    @Transactional(readOnly = true)
     public ResponseEntity<?> traerReportes(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {

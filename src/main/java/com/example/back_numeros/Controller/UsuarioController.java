@@ -3,9 +3,11 @@ package com.example.back_numeros.Controller;
 import com.example.back_numeros.Config.JwtUtil;
 import com.example.back_numeros.Config.LoginAttemptService;
 import com.example.back_numeros.Config.PaginationRequest;
+import com.example.back_numeros.DTO.UsuarioResponseDTO;
+import com.example.back_numeros.DTO.UsuarioResumenDTO;
+import com.example.back_numeros.DTO.cambiarContrasenaDTO;
 import com.example.back_numeros.Repository.UsuarioRepository;
 import com.example.back_numeros.model.Usuario;
-import com.example.back_numeros.model.cambiarContrasenaDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
@@ -14,11 +16,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -38,20 +39,26 @@ public class UsuarioController {
     JwtUtil jwtUtil;
 
     @GetMapping()
-    public List<Usuario> traerUsuarios(
+    @Transactional(readOnly = true)
+    public List<UsuarioResponseDTO> traerUsuarios(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
         Pageable pageable = PaginationRequest.bounded(page, size);
-        return usuarioRepository.findAll(pageable).getContent();
+        return usuarioRepository.findAll(pageable)
+                .getContent()
+                .stream()
+                .map(UsuarioResponseDTO::from)
+                .toList();
     }
 
     @GetMapping("/me")
-    public ResponseEntity<Usuario> traerUsuarioActual(Authentication authentication) {
+    @Transactional(readOnly = true)
+    public ResponseEntity<UsuarioResponseDTO> traerUsuarioActual(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         return usuarioRepository.findByUsuario(authentication.getName())
-                .map(ResponseEntity::ok)
+                .map(usuario -> ResponseEntity.ok(UsuarioResponseDTO.from(usuario)))
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
     }
 
@@ -93,20 +100,20 @@ public class UsuarioController {
             if (autenticacion != null && autenticacion.getName().equals(usuarioAnterior)
                     && !usuarioAnterior.equals(usuarioGuardado.getUsuario())) {
                 String nuevoToken = jwtUtil.generarToken(usuarioGuardado.getUsuario(), usuarioGuardado.getPrivilegio());
-                Map<String, Object> respuesta = construirRespuestaUsuario(usuarioGuardado, nuevoToken);
-                return ResponseEntity.ok(respuesta);
+                return ResponseEntity.ok(UsuarioResponseDTO.from(usuarioGuardado, nuevoToken));
             }
 
-            return ResponseEntity.ok(usuarioGuardado);
+            return ResponseEntity.ok(UsuarioResponseDTO.from(usuarioGuardado));
         }).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping("/crear")
-    public Usuario crearUsuario(@RequestBody Usuario usuario_nuevo) {
+    public UsuarioResponseDTO crearUsuario(@RequestBody Usuario usuario_nuevo) {
         String passwordplana = usuario_nuevo.getContrasena();
         String passwordHasheada = passwordEncoder.encode(passwordplana);
         usuario_nuevo.setContrasena(passwordHasheada);
-        return usuarioRepository.save(usuario_nuevo);
+        Usuario guardado = usuarioRepository.save(usuario_nuevo);
+        return UsuarioResponseDTO.from(guardado);
     }
 
     @PostMapping("/login")
@@ -128,9 +135,7 @@ public class UsuarioController {
             loginAttemptService.clear(address);
 
             String token = jwtUtil.generarToken(user.getUsuario(), user.getPrivilegio());
-            Map<String, Object> respuesta = construirRespuestaUsuario(user, token);
-
-            return ResponseEntity.ok(respuesta);
+            return ResponseEntity.ok(UsuarioResponseDTO.from(user, token));
         } else {
             loginAttemptService.recordFailure(address);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Credenciales inválidas");
@@ -176,35 +181,20 @@ public class UsuarioController {
         if (usuarioEliminado.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-        usuarioRepository.delete(usuarioEliminado.get());
-        return ResponseEntity.ok(usuarioEliminado.get());
+        Usuario usuario = usuarioEliminado.get();
+        usuarioRepository.delete(usuario);
+        return ResponseEntity.ok(UsuarioResponseDTO.from(usuario));
     }
 
     @GetMapping("/habilitados/publica")
-    public List<Usuario> traerHabilitados() {
-        return usuarioRepository.findByHabilitacionPublicaTrueOrderByApellidoAscNombreAsc();
-    }
-
-    private Map<String, Object> construirRespuestaUsuario(Usuario user, String token) {
-        Map<String, Object> map = new HashMap<>();
-        map.put("token", token);
-        map.put("id", user.getId());
-        map.put("usuario", user.getUsuario());
-        map.put("nombre", user.getNombre());
-        map.put("apellido", user.getApellido());
-        map.put("privilegio", user.getPrivilegio());
-        map.put("banner", user.getBanner());
-        map.put("asignacion", user.getAsignacion());
-        map.put("carrito", user.getCarrito());
-        map.put("telefono", user.getTelefono());
-        map.put("habilitacionPublica", user.getHabilitacionPublica());
-        map.put("grupo", user.getGrupo());
-        map.put("conductor", user.getConductor());
-        return map;
+    @Transactional(readOnly = true)
+    public List<UsuarioResumenDTO> traerHabilitados() {
+        return usuarioRepository.findHabilitadosPublicaResumen();
     }
 
     @GetMapping("conductores")
-    public List<Usuario> traerConductores() {
-        return usuarioRepository.findByConductorTrueOrderByApellidoAscNombreAsc();
+    @Transactional(readOnly = true)
+    public List<UsuarioResumenDTO> traerConductores() {
+        return usuarioRepository.findConductoresResumen();
     }
 }
