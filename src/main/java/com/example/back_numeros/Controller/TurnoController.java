@@ -118,6 +118,8 @@ public class TurnoController {
 
     // 2. GENERAR TURNOS SEMANALES DESDE LA PLANTILLA (Solo Admin)
     @PostMapping("/generar")
+
+    @Transactional
     public ResponseEntity<String> generarTurnosSemana(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate lunes) {
 
@@ -125,47 +127,43 @@ public class TurnoController {
             return ResponseEntity.badRequest().body("La fecha enviada debe ser un Lunes.");
         }
 
-        List<PlantillaTurno> plantillas = new ArrayList<>();
+        LocalDate domingo = lunes.plusDays(6);
+        if (turnoRepository.existsByFechaBetween(lunes, domingo)) {
+            return ResponseEntity.badRequest().body("Ya existen turnos generados para esta semana.");
+        }
+
+        List<Turno> nuevosTurnos = new ArrayList<>();
         int page = 0;
         Page<PlantillaTurno> plantillaPage;
         do {
             plantillaPage = plantillaTurnoRepository.findAll(Pageable.ofSize(100).withPage(page++));
-            plantillas.addAll(plantillaPage.getContent());
+            for (PlantillaTurno plantilla : plantillaPage.getContent()) {
+                int diasSumar = plantilla.getDiaSemana().getValue() - DayOfWeek.MONDAY.getValue();
+                LocalDate fechaTurno = lunes.plusDays(diasSumar);
+
+                Turno nuevoTurno = new Turno();
+                nuevoTurno.setFecha(fechaTurno);
+                nuevoTurno.setHoraInicio(plantilla.getHoraInicio());
+                nuevoTurno.setHoraFin(plantilla.getHoraFin());
+                nuevoTurno.setPunto(plantilla.getPunto());
+                nuevoTurno.setPublicador1(plantilla.getPublicador1());
+                nuevoTurno.setPublicador2(plantilla.getPublicador2());
+                nuevosTurnos.add(nuevoTurno);
+            }
         } while (plantillaPage.hasNext());
-        if (plantillas.isEmpty()) {
+
+        if (nuevosTurnos.isEmpty()) {
             return ResponseEntity.badRequest().body("No hay horarios configurados en la plantilla.");
         }
 
-        // Evitar generar duplicados para la misma semana
-        LocalDate domingo = lunes.plusDays(6);
-        List<Turno> existentes = turnoRepository.findByFechaBetweenOrderByFechaAscHoraInicioAsc(lunes, domingo);
-        if (!existentes.isEmpty()) {
-            return ResponseEntity.badRequest().body("Ya existen turnos generados para esta semana.");
-        }
-
-        // Generamos los turnos de la semana usando el molde de la plantilla
-        for (PlantillaTurno plantilla : plantillas) {
-            int diasSumar = plantilla.getDiaSemana().getValue() - DayOfWeek.MONDAY.getValue();
-            LocalDate fechaTurno = lunes.plusDays(diasSumar);
-
-            Turno nuevoTurno = new Turno();
-            nuevoTurno.setFecha(fechaTurno);
-            nuevoTurno.setHoraInicio(plantilla.getHoraInicio());
-            nuevoTurno.setHoraFin(plantilla.getHoraFin());
-            nuevoTurno.setPunto(plantilla.getPunto());
-            // ¡ESTA ES LA MAGIA!: Si el molde tiene hermanos fijos, los copia al turno de la semana
-            nuevoTurno.setPublicador1(plantilla.getPublicador1());
-            nuevoTurno.setPublicador2(plantilla.getPublicador2());
-
-            turnoRepository.save(nuevoTurno);
-        }
-
+        turnoRepository.saveAll(nuevosTurnos);
         messagingTemplate.convertAndSend("/topic/turnos", "Actualizacion");
         return ResponseEntity.ok("Se generaron con éxito los turnos para la semana del " + lunes);
     }
 
     // 3. ANOTARSE / DESANOTARSE EN UN TURNO
     @PutMapping("/anotarse/{id}")
+    @Transactional
     public ResponseEntity<?> anotarseEnTurno(
             @PathVariable Long id,
             Authentication authentication) {
